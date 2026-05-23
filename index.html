@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Markual - Correccion de respuestas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Markual</p>
+        <h1>Correccion de hojas de respuestas</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="printReportBtn" type="button" title="Imprimir informe" aria-label="Imprimir informe">
+          <i data-lucide="printer" aria-hidden="true"></i>
+        </button>
+        <button class="icon-button" id="exportExcelBtn" type="button" title="Exportar Excel" aria-label="Exportar Excel">
+          <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <nav class="app-tabs" aria-label="Secciones de Markual">
+      <button class="tab-button active" type="button" data-tab="setup">
+        <i data-lucide="settings-2" aria-hidden="true"></i>
+        Configuracion
+      </button>
+      <button class="tab-button" type="button" data-tab="scan">
+        <i data-lucide="scan-line" aria-hidden="true"></i>
+        Correccion
+      </button>
+      <button class="tab-button" type="button" data-tab="results">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        Resultados
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <section class="setup-panel tab-panel active" data-panel="setup" aria-labelledby="setupTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evaluacion</p>
+            <h2 id="setupTitle">Pauta y ejes</h2>
+          </div>
+          <div class="button-row">
+            <label class="secondary file-action">
+              <input id="excelInput" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+              <i data-lucide="table-2" aria-hidden="true"></i>
+              Importar Excel
+            </label>
+            <button class="secondary" id="printSheetBtn" type="button">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              Hoja imprimible
+            </button>
+            <button class="secondary" id="saveProjectBtn" type="button">
+              <i data-lucide="save" aria-hidden="true"></i>
+              Guardar
+            </button>
+            <button class="secondary" id="clearProjectBtn" type="button">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              Limpiar guardado
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <label>
+            <span>Curso</span>
+            <input id="courseName" type="text" value="6° Basico B">
+          </label>
+          <label>
+            <span>Nombre evaluacion</span>
+            <input id="testName" type="text" value="Ensayo diagnostico">
+          </label>
+          <label>
+            <span>Preguntas</span>
+            <input id="questionCount" type="number" min="1" max="80" value="20">
+          </label>
+          <label>
+            <span>Puntaje por pregunta</span>
+            <input id="pointsPerQuestion" type="number" min="1" max="10" value="1">
+          </label>
+          <label>
+            <span>Alternativas</span>
+            <select id="optionCount">
+              <option value="4">A-D</option>
+              <option value="5">A-E</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="import-status" id="importStatus">Puedes importar un Excel con pauta, alumnos y respuestas del curso.</div>
+        <div class="project-status" id="projectStatus">Autoguardado listo.</div>
+
+        <div class="axis-toolbar">
+          <label>
+            <span>Nuevo eje</span>
+            <input id="axisName" type="text" placeholder="Ej: Geometria">
+          </label>
+          <button class="secondary" id="addAxisBtn" type="button">Agregar eje</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pregunta</th>
+                <th>Correcta</th>
+                <th>Eje</th>
+              </tr>
+            </thead>
+            <tbody id="keyTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="scan-panel tab-panel" data-panel="scan" aria-labelledby="scanTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Carga</p>
+            <h2 id="scanTitle">Hojas del curso</h2>
+          </div>
+          <label class="upload-button">
+            <input id="fileInput" type="file" accept="image/*,.pdf,application/pdf" multiple>
+            <i data-lucide="upload" aria-hidden="true"></i>
+            Cargar hojas
+          </label>
+          <button class="secondary" id="processBatchBtn" type="button">
+            <i data-lucide="play-circle" aria-hidden="true"></i>
+            Procesar lote
+          </button>
+        </div>
+
+        <div class="submission-strip" id="submissionStrip" aria-label="Hojas cargadas"></div>
+        <div class="batch-queue" id="batchQueue" aria-label="Asignacion masiva de hojas"></div>
+
+        <div class="scan-layout">
+          <div class="preview-stage" id="previewStage">
+            <div class="empty-preview">
+              <strong>Sin archivo</strong>
+              <span>Carga una foto o PDF para revisar la hoja.</span>
+            </div>
+          </div>
+
+          <div class="entry-panel">
+            <label>
+              <span>Alumno seleccionado</span>
+              <input id="studentName" type="text" placeholder="Nombre del estudiante">
+            </label>
+
+            <label>
+              <span>Respuestas digitalizadas o digitadas</span>
+              <textarea id="bulkAnswers" rows="4" placeholder="Ej: 1:A 2:B 3:C 4:D"></textarea>
+            </label>
+
+            <div class="button-row">
+              <button class="secondary" id="scanOmrBtn" type="button"><i data-lucide="scan-line" aria-hidden="true"></i>Leer hoja</button>
+              <button class="secondary" id="applyBulkBtn" type="button"><i data-lucide="check" aria-hidden="true"></i>Aplicar</button>
+              <button class="secondary" id="clearAnswersBtn" type="button"><i data-lucide="eraser" aria-hidden="true"></i>Limpiar</button>
+              <button class="primary" id="gradeBtn" type="button"><i data-lucide="badge-check" aria-hidden="true"></i>Agregar al curso</button>
+            </div>
+
+            <div class="scan-status" id="scanStatus" role="status">Motor OMR listo para imagenes de la hoja imprimible.</div>
+            <div class="omr-alerts" id="omrAlerts" aria-label="Alertas de lectura OMR"></div>
+
+            <div class="answers-grid" id="answersGrid" aria-label="Respuestas del estudiante"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-panel tab-panel" data-panel="results" aria-labelledby="resultsTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Resultados</p>
+            <h2 id="resultsTitle">Curso</h2>
+          </div>
+          <div class="score-pill" id="scorePill">0 / 0</div>
+        </div>
+
+        <div class="metrics">
+          <div>
+            <span>Alumnos</span>
+            <strong id="studentsMetric">0</strong>
+          </div>
+          <div>
+            <span>Promedio curso</span>
+            <strong id="courseAverageMetric">0%</strong>
+          </div>
+          <div>
+            <span>Logro total</span>
+            <strong id="coursePointsMetric">0/0</strong>
+          </div>
+        </div>
+
+        <div class="course-chart">
+          <canvas id="axisChart" height="180" aria-label="Grafico de resultados por eje"></canvas>
+        </div>
+
+        <div class="axis-results" id="axisResults"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Alumno</th>
+                <th>Aciertos</th>
+                <th>Logro</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="courseTable"></tbody>
+          </table>
+        </div>
+
+        <section class="student-detail" id="studentDetail" aria-labelledby="studentDetailTitle">
+          <div class="student-detail-head">
+            <div>
+              <p class="eyebrow">Detalle alumno</p>
+              <h3 id="studentDetailTitle">Selecciona un alumno</h3>
+              <p id="studentDetailHint">Haz clic en una fila del curso para revisar respuestas y ejes.</p>
+            </div>
+            <div class="student-score" id="studentScore">0%</div>
+          </div>
+
+          <div class="student-detail-metrics">
+            <div>
+              <span>Aciertos</span>
+              <strong id="studentCorrectMetric">0/0</strong>
+            </div>
+            <div>
+              <span>Omitidas</span>
+              <strong id="studentOmittedMetric">0</strong>
+            </div>
+            <div>
+              <span>Eje mas bajo</span>
+              <strong id="studentWeakAxisMetric">-</strong>
+            </div>
+          </div>
+
+          <div class="student-axis-detail" id="studentAxisDetail"></div>
+          <div class="student-question-grid" id="studentQuestionGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="answerOptionTemplate">
+      <button type="button"></button>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
